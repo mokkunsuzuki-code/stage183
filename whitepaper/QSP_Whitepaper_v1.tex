@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+
+% --------------------
+% Packages
+% --------------------
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{titlesec}
+
+\titleformat{\section}
+  {\large\bfseries}
+  {\thesection.}{0.5em}{}
+
+\titleformat{\subsection}
+  {\normalsize\bfseries}
+  {\thesubsection.}{0.5em}{}
+
+\setlist[itemize]{noitemsep, topsep=3pt}
+
+% --------------------
+% Title
+% --------------------
+\title{
+\vspace{-1cm}
+\textbf{QSP: A Fail-Closed Hybrid QKD--PQC Session Protocol}\\
+\vspace{0.2cm}
+\large with Explicit Security Claims and Continuous Attack Validation
+}
+
+\author{
+Motohiro Suzuki\\
+\vspace{0.1cm}
+\small Independent Researcher
+}
+
+\date{}
+
+% --------------------
+\begin{document}
+\maketitle
+
+% --------------------
+\begin{abstract}
+QSP is a session-layer protocol designed to combine Quantum Key Distribution (QKD)
+with post-quantum cryptography (PQC) in a fail-closed manner.
+
+Unlike approaches that focus primarily on cryptographic primitives,
+QSP treats failure semantics, key provenance, epoch lifecycle, and downgrade
+behavior as first-class security properties.
+The protocol is accompanied by explicit security claims, bounded threat models,
+and continuous validation through CI-driven attack testing.
+
+This paper presents the design rationale, security claims, threat boundaries,
+and validation methodology of QSP for expert review.
+\end{abstract}
+
+% --------------------
+\section{Introduction and Motivation}
+
+Recent progress in QKD and PQC has significantly improved the cryptographic
+foundations of secure communication.
+However, practical security failures often arise not from broken primitives,
+but from underspecified protocol behavior.
+
+Common issues include ambiguous downgrade handling, undefined failure states,
+and mismatches between formal models and real implementations.
+In hybrid QKD--PQC systems, these gaps are particularly dangerous.
+
+QSP is motivated by the principle that \emph{security failures must be explicit}.
+Rather than attempting graceful degradation under uncertainty,
+QSP adopts a fail-closed design philosophy: when protocol assumptions are violated,
+the session terminates.
+
+% --------------------
+\section{Design Overview}
+
+QSP is a session-layer protocol positioned above transport security
+and below application data exchange.
+
+\subsection{Core Principles}
+
+The design of QSP is guided by the following principles:
+
+\begin{itemize}
+  \item \textbf{Fail-closed semantics}: any cryptographic or protocol mismatch
+  results in session termination.
+  \item \textbf{Epoch-based lifecycle}: sessions progress through strictly
+  monotonic epochs.
+  \item \textbf{Explicit key provenance}: every session key has a traceable origin
+  and derivation context.
+  \item \textbf{Algorithm agility}: cryptographic primitives are selectable and
+  replaceable.
+  \item \textbf{Deterministic fallback}: QKD availability is explicitly detected,
+  and fallback to PQC is controlled and auditable.
+\end{itemize}
+
+Ambiguity is intentionally treated as a failure condition.
+
+% --------------------
+\section{Threat Model and Non-Goals}
+
+\subsection{Threats in Scope}
+
+QSP explicitly considers the following attack classes:
+
+\begin{itemize}
+  \item Replay and replay-acknowledgment attacks
+  \item Downgrade attacks between QKD and PQC modes
+  \item Partial transcript reuse
+  \item Epoch confusion and rollback
+  \item Rekey race conditions
+\end{itemize}
+
+\subsection{Non-Goals}
+
+The following are intentionally excluded from the security claims:
+
+\begin{itemize}
+  \item Physical compromise of QKD devices
+  \item Side-channel resistance
+  \item Network-level denial-of-service mitigation
+\end{itemize}
+
+These exclusions define the boundary of responsibility for QSP.
+
+% --------------------
+\section{Security Claims}
+
+QSP makes a limited and explicit set of security claims.
+Table~\ref{tab:claims} summarizes the core guarantees.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+ID & Claim & Evidence \\
+\midrule
+C1 & No application data before handshake & CI tests \\
+C2 & Epoch monotonicity & Formal model \\
+C3 & Fail-closed on mismatch & Attack tests \\
+C4 & Rekey key separation & Key derivation structure \\
+C5 & Downgrade detection & CI attack scenario \\
+\bottomrule
+\end{tabular}
+\caption{Summary of security claims in QSP}
+\label{tab:claims}
+\end{table}
+
+Absence of a claim implies no guarantee.
+
+% --------------------
+\section{Validation Methodology}
+
+Validation of QSP is continuous and reproducible.
+
+Implementation is accompanied by:
+\begin{itemize}
+  \item CI-executed attack scenarios
+  \item downgrade and replay regression tests
+  \item synchronization between code and formal models
+  \item Docker-based reproduction environments
+\end{itemize}
+
+This approach prioritizes long-term consistency between claims,
+implementation, and validation.
+
+% --------------------
+\section{Discussion}
+
+The fail-closed approach raises practical questions, including:
+epoch granularity trade-offs, operational impact of session termination,
+and interoperability with existing QKD APIs.
+
+These questions are intentionally left open for expert review.
+
+% --------------------
+\section{Conclusion}
+
+QSP does not attempt to solve all aspects of quantum-safe communication.
+Instead, it provides a framework in which security claims are explicit,
+bounded, and continuously validated.
+
+The goal is not immediate standardization,
+but constructive expert review and refinement.
+
+% --------------------
+\end{document}
